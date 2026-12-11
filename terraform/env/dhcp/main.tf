@@ -14,4 +14,7 @@ module "vm" {
   disk_size              = var.disk_size
   cpu_count              = var.cpu_count
   memory_size            = var.memory_size
+  nameservers            = var.nameservers
+  static_ip              = var.static_ip
+  gateway                = var.gateway
 }
