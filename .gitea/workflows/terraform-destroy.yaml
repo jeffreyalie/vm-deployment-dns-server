@@ -10,8 +10,8 @@ on:
         default: '-- select --'
         options:
           - '-- select --'
-          - dev
-          - prod
+          - dns
+
       vm_name:
         description: "VM name ( e.g. dev01 / prod01 ) must match tfvars file, e.g. dev01.tfvars / prod01.tfvars"
         required: true
