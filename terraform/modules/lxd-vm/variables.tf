@@ -31,29 +31,21 @@ variable "environment" {
 }
 
 variable "static_ip" {
-  description = "Optional static IPv4 address with CIDR prefix"
+  description = "Static IPv4 in CIDR form (e.g. 192.168.1.50/24). Leave null for DHCP."
   type        = string
   default     = null
-
-  validation {
-    condition = var.static_ip == null || (
-      var.gateway != null &&
-      length(var.dns_servers) > 0
-    )
-    error_message = "When static_ip is configured, gateway and at least one DNS server must also be provided."
-  }
 }
 
 variable "gateway" {
-  description = "Gateway for static IPv4 configuration"
+  description = "Default gateway. Required when static_ip is set."
   type        = string
   default     = null
 }
 
-variable "dns_servers" {
-  description = "DNS servers for static IPv4 configuration"
+variable "nameservers" {
+  description = "DNS servers used when static_ip is set."
   type        = list(string)
-  default     = []
+  default     = ["1.1.1.1", "8.8.8.8"]
 }
 
 variable "image" {
