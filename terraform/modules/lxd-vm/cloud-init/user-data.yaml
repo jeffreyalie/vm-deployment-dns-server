@@ -8,31 +8,6 @@ fqdn: ${vm_hostname}.local
 manage_etc_hosts: true
 
 # ---------------------------------------------------------------
-# Network – Static IP or DHCP
-# ---------------------------------------------------------------
-network:
-  version: 2
-  ethernets:
-    enp5s0:
-      dhcp4: ${static_ip == null ? "true" : "false"}
-      dhcp6: false
-%{ if static_ip != null ~}
-      addresses:
-        - ${static_ip}
-      routes:
-        - to: default
-          via: ${gateway}
-      nameservers:
-        addresses:
-%{ for dns in dns_servers ~}
-          - ${dns}
-%{ endfor ~}
-%{ else ~}
-      dhcp4-overrides:
-        route-metric: 100
-%{ endif ~}
-
-# ---------------------------------------------------------------
 # Users – ansible user with SSH key, no password, passwordless sudo
 # ---------------------------------------------------------------
 users:

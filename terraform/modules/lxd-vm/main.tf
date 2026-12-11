@@ -17,30 +17,30 @@ terraform {
 # Cloud-init template - ssh key for ansible user (defined in cloud-init/user-data.yaml) and vm hostname
 # ---------------------------------------------------------------------------
 locals {
-  # 1. Build the full name first
   instance_name = "${var.environment}-${var.os_type}-${var.vm_name}"
 
-  # 2. Pass the full name into your cloud-init
   user_data = templatefile("${path.module}/cloud-init/user-data.yaml", {
     ansible_ssh_public_key = var.ansible_ssh_public_key
-    vm_hostname            = local.instance_name # Changed from var.vm_name
+    vm_hostname            = local.instance_name
+  })
+
+  network_config = templatefile("${path.module}/cloud-init/network-config.yaml.tftpl", {
+    static_ip   = var.static_ip
+    gateway     = var.gateway
+    nameservers = var.nameservers
   })
 }
 
-# ---------------------------------------------------------------------------
-# Ubuntu 24.04 Virtual Machine
-# ---------------------------------------------------------------------------
 resource "lxd_instance" "ubuntu_vm" {
   name    = local.instance_name
   image   = var.image
   type    = "virtual-machine"
   running = true
 
-  # cloud-init user-data
   config = {
-    "user.user-data" = local.user_data
-    # Ensure cloud-init runs on first boot
-    "boot.autostart" = "true"
+    "user.user-data"      = local.user_data
+    "user.network-config" = local.network_config
+    "boot.autostart"      = "true"
   }
 
   # NIC – attach to lxdbr0 (DHCP is handled by cloud-init / netplan)
@@ -67,5 +67,12 @@ resource "lxd_instance" "ubuntu_vm" {
   limits = {
     cpu    = tostring(var.cpu_count)
     memory = var.memory_size
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.static_ip == null || var.gateway != null
+      error_message = "gateway must be set when static_ip is set."
+    }
   }
 }

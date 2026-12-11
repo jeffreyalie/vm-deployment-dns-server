@@ -10,17 +10,12 @@
 # ansible_ssh_public_key = "ssh-ed25519 AAAA... user@host"
 
 
-# DHCP
-# static_ip   = null
-# gateway     = null
-# dns_servers = []
-
+# DHCP: just omit static_ip
 # Static IP
 static_ip   = "10.206.213.250/24"
 gateway     = "10.206.213.1"
-dns_servers = ["10.206.213.10", "1.1.1.1"]
+nameservers = ["8.8.8.8", "1.1.1.1"]
 
-# Other configurations
 storage_pool = "default"
 os_type      = "ubuntu-vm"
 image        = "ubuntu-26.04-vm"
