@@ -1,6 +1,6 @@
 ---
 - name: Install BIND9
-  hosts: dns
+  hosts: dns01
   become: true
   roles:
     - bind9_install

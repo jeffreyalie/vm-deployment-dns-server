@@ -7,44 +7,19 @@ env:
   ANSIBLE_FILE: "ansible/playbooks/add_records.yml"
 
 jobs:
-  # -------------------------------------------------------------------
-  # Job 0:Validate tfvars exists
-  # -------------------------------------------------------------------
-  tfvar-check:
-    if: ${{ inputs.environment != '-- select --' }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v4
-
-      - name: Validate tfvars exists
-        working-directory: ${{ env.WORKING_DIR }}
-
-        run: |
-          if [ ! -f "$TFVARS_FILE" ]; then
-            echo "::error:: tfvars file not found: $TFVARS_FILE"
-            exit 1
-          fi
-
   # ----------------------------------------------------------------
   # Job 0.1: yaml, helm and action linting
   # ----------------------------------------------------------------
   yaml-linting:
     if: ${{ inputs.environment != '-- select --' }}
-    needs: tfvar-check
     uses: admin/reusable-linting/.gitea/workflows/lint.yaml@main
 
-  terraform-linting:
-    needs: yaml-linting
-    uses: admin/reusable-linting/.gitea/workflows/terraform_lint.yaml@main
-
   ansible-linting:
-    needs: terraform-linting
+    needs: yaml-linting
     uses: admin/reusable-linting/.gitea/workflows/ansible_lint.yaml@main
     with:
       WORKING_DIR: "ansible"
-      ANSIBLE_FILE: "playbook.yml"
+      ANSIBLE_FILE: "playbooks/hosts.yml"
 
   # -------------------------------------------------------------------
   # Job 1: deploy ansible roles

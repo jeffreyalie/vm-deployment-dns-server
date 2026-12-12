@@ -6,4 +6,4 @@ all:
         dns01:
           ansible_host: 10.206.213.250
           # Change this to the SSH user created by your cloud-init configuration.
-          ansible_user: ubuntu
+          ansible_user: ansible
