@@ -123,9 +123,9 @@ jobs:
           echo "Ansible SSH private key fetched successfully"
 
           # fetch aws credentials for terraform ---> S3 backend
-          DNS_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
+          DHCP_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/dns")
-          DHCP01_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.tsig_secret')
+          DHCP01_TSIG_SECRET=$(echo "$DHCP_SECRET" | jq -r '.data.data.tsig_secret')
 
           for v in "$DHCP01_TSIG_SECRET"; do
             [ -n "$v" ] && [ "$v" != "null" ] || {
