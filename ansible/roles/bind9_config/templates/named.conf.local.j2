@@ -1,0 +1,31 @@
+// Managed by Ansible - do not edit by hand
+key "{{ bind_ansible_key_name }}" {
+    algorithm hmac-sha256;
+    secret "{{ bind_ansible_key_secret }}";
+};
+{% for s in dhcp_servers %}
+key "{{ s.tsig_key_name }}" {
+    algorithm {{ s.tsig_algorithm | default('hmac-sha256') }};
+    secret "{{ s.tsig_secret }}";
+};
+{% endfor %}
+
+{% set zones = [
+  {'name': bind_domain,       'protected': bind_protected_forward},
+  {'name': bind_reverse_zone, 'protected': bind_protected_reverse},
+] %}
+{% for z in zones %}
+zone "{{ z.name }}" {
+    type primary;
+    file "{{ bind_zone_dir }}/db.{{ z.name }}";
+    update-policy {
+        grant {{ bind_ansible_key_name }} zonesub ANY;
+{% for s in dhcp_servers %}
+{% for n in z.protected %}
+        deny {{ s.tsig_key_name }} name {{ n }} ANY;
+{% endfor %}
+        grant {{ s.tsig_key_name }} zonesub A AAAA TXT DHCID PTR;
+{% endfor %}
+    };
+};
+{% endfor %}

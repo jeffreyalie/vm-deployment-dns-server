@@ -1,6 +1,9 @@
+---
 all:
   children:
-    lxd_vms:
+    dns_servers:
       hosts:
-        target_vm:
-          ansible_host: "{{ lookup('env', 'VM_IP') }}"
+        dns01:
+          ansible_host: 10.206.213.250
+          # Change this to the SSH user created by your cloud-init configuration.
+          ansible_user: ubuntu

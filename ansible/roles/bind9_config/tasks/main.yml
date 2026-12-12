@@ -1,0 +1,141 @@
+---
+- name: Check secrets are present
+  ansible.builtin.assert:
+    that:
+      - bind_ansible_key_secret | length > 0
+      - dhcp_servers | selectattr('tsig_secret', 'equalto', '') | list | length == 0
+    fail_msg: "A TSIG secret is empty - check the OpenBao secret homelab/dns and the env var names."
+  no_log: true
+
+- name: Build helper lists from hosts.yml
+  ansible.builtin.set_fact:
+    bind_hosts_with_ip: "{{ dns_static_hosts | selectattr('ip', 'defined') | list }}"
+    bind_protected_forward: >-
+      {{ dns_static_hosts | map(attribute='name')
+         | map('regex_replace', '$', '.' ~ bind_domain ~ '.') | list }}
+
+# PTR is created unless ptr: false, and only for IPs inside the reverse zone
+- name: Build PTR host list
+  ansible.builtin.set_fact:
+    bind_ptr_hosts: >-
+      {{ ((bind_hosts_with_ip | rejectattr('ptr', 'defined') | list)
+          + (bind_hosts_with_ip | selectattr('ptr', 'defined') | selectattr('ptr') | list))
+         | selectattr('ip', 'match', '^' ~ (bind_ptr_prefix | regex_escape)) | list }}
+
+- name: Build protected reverse names
+  ansible.builtin.set_fact:
+    bind_protected_reverse: >-
+      {{ bind_ptr_hosts | map(attribute='ip') | map('split', '.') | map('reverse')
+         | map('join', '.') | map('regex_replace', '$', '.in-addr.arpa.') | list }}
+
+- name: named.conf.options
+  ansible.builtin.template:
+    src: named.conf.options.j2
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: "0644"
+  notify: Reload named
+
+- name: named.conf.local (keys and zones)
+  ansible.builtin.template:
+    src: named.conf.local.j2
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
+    mode: "0640"   # contains TSIG secrets
+  no_log: true
+  notify: Reload named
+
+- name: Zone directory
+  ansible.builtin.file:
+    path: "{{ bind_zone_dir }}"
+    state: directory
+    owner: bind
+    group: bind
+    mode: "0755"
+
+# force: false -> seeded once; afterwards named owns the zone files
+- name: Seed forward zone
+  ansible.builtin.template:
+    src: db.forward.j2
+    dest: "{{ bind_zone_dir }}/db.{{ bind_domain }}"
+    owner: bind
+    group: bind
+    mode: "0644"
+    force: false
+  notify: Reload named
+
+- name: Seed reverse zone
+  ansible.builtin.template:
+    src: db.reverse.j2
+    dest: "{{ bind_zone_dir }}/db.{{ bind_reverse_zone }}"
+    owner: bind
+    group: bind
+    mode: "0644"
+    force: false
+  notify: Reload named
+
+- name: Validate config
+  ansible.builtin.command: named-checkconf
+  changed_when: false
+
+- name: Apply config now (zones must be loaded before nsupdate)
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for DNS
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 53
+    timeout: 30
+
+- name: Static A records
+  community.general.nsupdate:
+    server: 127.0.0.1
+    zone: "{{ bind_domain }}"
+    record: "{{ item.name }}"
+    type: A
+    value: "{{ item.ip }}"
+    ttl: "{{ bind_default_ttl }}"
+    state: "{{ item.state | default('present') }}"
+    key_name: "{{ bind_ansible_key_name }}"
+    key_secret: "{{ bind_ansible_key_secret }}"
+    key_algorithm: hmac-sha256
+  loop: "{{ dns_static_hosts | selectattr('ip', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
+- name: Static PTR records
+  community.general.nsupdate:
+    server: 127.0.0.1
+    zone: "{{ bind_reverse_zone }}"
+    record: "{{ item.ip.split('.')[3] }}"
+    type: PTR
+    value: "{{ item.name }}.{{ bind_domain }}."
+    ttl: "{{ bind_default_ttl }}"
+    state: "{{ item.state | default('present') }}"
+    key_name: "{{ bind_ansible_key_name }}"
+    key_secret: "{{ bind_ansible_key_secret }}"
+    key_algorithm: hmac-sha256
+  loop: "{{ bind_ptr_hosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
+- name: Static CNAME records
+  community.general.nsupdate:
+    server: 127.0.0.1
+    zone: "{{ bind_domain }}"
+    record: "{{ item.name }}"
+    type: CNAME
+    value: "{{ item.cname }}.{{ bind_domain }}."
+    ttl: "{{ bind_default_ttl }}"
+    state: "{{ item.state | default('present') }}"
+    key_name: "{{ bind_ansible_key_name }}"
+    key_secret: "{{ bind_ansible_key_secret }}"
+    key_algorithm: hmac-sha256
+  loop: "{{ dns_static_hosts | selectattr('cname', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true

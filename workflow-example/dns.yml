@@ -1,0 +1,42 @@
+# Copy to <repo root>/.gitea/workflows/dns.yml  (adjust runs-on and the ansible/ path)
+name: dns
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ansible/inventory/group_vars/dns/hosts.yml"
+      - "ansible/inventory/group_vars/dns/dhcp-server.yml"
+      - "ansible/roles/bind9_*/**"
+      - "ansible/playbooks/dns-*.yml"
+  workflow_dispatch:
+
+jobs:
+  dns:
+    runs-on: ubuntu-latest   # your runner label
+    defaults:
+      run:
+        working-directory: ansible
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: |
+          pip install --user ansible-core
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install collections
+        run: ansible-galaxy collection install -r requirements.yml
+
+      - name: Login to OpenBao - SSH key and DNS secrets
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+          VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
+          OPENBAO_SECRET_PATHS: dns
+        run: ./scripts/openbao-fetch.sh
+
+      - name: Install BIND9
+        run: ansible-playbook playbooks/dns-install.yml
+
+      - name: Configure BIND9 (zones, DDNS, static records)
+        run: ansible-playbook playbooks/dns-config.yml

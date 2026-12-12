@@ -1,0 +1,6 @@
+---
+bind_packages:
+  - bind9
+  - bind9-utils
+  - bind9-dnsutils
+  - python3-dnspython   # needed by community.general.nsupdate

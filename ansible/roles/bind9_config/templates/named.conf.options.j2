@@ -1,0 +1,18 @@
+// Managed by Ansible - do not edit by hand
+acl "lan" { {{ bind_lan }}; };
+
+options {
+    directory "/var/cache/bind";
+    listen-on { {{ bind_listen_on | join('; ') }}; };
+    listen-on-v6 { none; };
+    allow-query { lan; localhost; };
+    recursion yes;
+    allow-recursion { lan; localhost; };
+    forwarders { {{ bind_forwarders | join('; ') }}; };
+    dnssec-validation auto;
+};
+
+// Lets the Stork agent read BIND statistics
+statistics-channels {
+    inet 127.0.0.1 port 8053 allow { 127.0.0.1; };
+};

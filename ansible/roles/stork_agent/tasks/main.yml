@@ -1,0 +1,48 @@
+---
+- name: Check server token is present
+  ansible.builtin.assert:
+    that: stork_server_token | length > 0
+    fail_msg: "STORK_SERVER_TOKEN is empty - create it in OpenBao (homelab/stork) after stork01 is up."
+  no_log: true
+
+- name: Prerequisites
+  ansible.builtin.apt:
+    name: [curl, gnupg, apt-transport-https]
+    state: present
+    update_cache: true
+
+- name: Add ISC Stork Cloudsmith repo
+  ansible.builtin.shell: set -o pipefail && curl -1sLf 'https://dl.cloudsmith.io/public/isc/stork/setup.deb.sh' | bash
+  args:
+    executable: /bin/bash
+    creates: /etc/apt/sources.list.d/isc-stork.list   # verify this filename after the first run
+
+- name: Install Stork agent
+  ansible.builtin.apt:
+    name: isc-stork-agent
+    state: present
+    update_cache: true
+
+- name: Let agent read BIND config and rndc key
+  ansible.builtin.user:
+    name: stork-agent
+    groups: bind
+    append: true
+  when: stork_monitor_bind | bool
+  notify: Restart stork agent
+
+- name: Agent env file
+  ansible.builtin.template:
+    src: agent.env.j2
+    dest: /etc/stork/agent.env
+    owner: root
+    group: stork-agent
+    mode: "0640"
+  no_log: true
+  notify: Re-register stork agent
+
+- name: Enable and start agent
+  ansible.builtin.service:
+    name: isc-stork-agent
+    state: started
+    enabled: true

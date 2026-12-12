@@ -1,0 +1,4 @@
+$TTL {{ bind_default_ttl }}
+@   IN SOA {{ bind_server_name }}.{{ bind_domain }}. hostmaster.{{ bind_domain }}. (
+        {{ '%Y%m%d01' | strftime }} 3600 900 1209600 300 )
+@   IN NS  {{ bind_server_name }}.{{ bind_domain }}.

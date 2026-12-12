@@ -1,0 +1,18 @@
+---
+# DHCP servers allowed to register leases in DNS (DDNS) via TSIG.
+# Each server needs its own key. The secret is read from an environment
+# variable that GHA exports from OpenBao (homelab/dns: key = the env var name).
+#
+# To add a server: add a key (e.g. DHCP02_TSIG_SECRET) to the OpenBao secret
+# homelab/dns, add an entry below, push.
+dhcp_servers:
+  - name: dhcp01
+    ip: 10.206.213.230
+    tsig_key_name: dhcp01-ddns
+    tsig_algorithm: hmac-sha256
+    tsig_secret: "{{ lookup('env', 'DHCP01_TSIG_SECRET') }}"
+  # - name: dhcp02
+  #   ip: 10.206.213.231
+  #   tsig_key_name: dhcp02-ddns
+  #   tsig_algorithm: hmac-sha256
+  #   tsig_secret: "{{ lookup('env', 'DHCP02_TSIG_SECRET') }}"

@@ -1,0 +1,6 @@
+---
+stork_server_url: http://10.206.213.235:8080
+stork_server_token: "{{ lookup('env', 'STORK_SERVER_TOKEN') }}"
+stork_agent_host: "{{ ansible_host | default(inventory_hostname) }}"
+stork_agent_port: 8080
+stork_monitor_bind: true

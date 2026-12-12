@@ -1,0 +1,23 @@
+---
+bind_domain: jeffrey.com
+bind_server_name: dns01
+bind_server_ip: 10.206.213.250
+bind_listen_on:
+  - 127.0.0.1
+  - "{{ bind_server_ip }}"
+bind_lan: 10.206.213.0/24
+bind_reverse_zone: 213.206.10.in-addr.arpa   # /24 only
+bind_ptr_prefix: "{{ (bind_reverse_zone.split('.')[:3] | reverse | join('.')) ~ '.' }}"
+bind_forwarders:
+  - 1.1.1.1
+  - 9.9.9.9
+bind_zone_dir: /var/lib/bind
+bind_default_ttl: 3600
+
+# Key Ansible uses to push static records (from OpenBao via GHA env)
+bind_ansible_key_name: ansible-update
+bind_ansible_key_secret: "{{ lookup('env', 'BIND_ANSIBLE_TSIG_SECRET') }}"
+
+# Overridden in inventory/group_vars/dns/
+dns_static_hosts: []
+dhcp_servers: []

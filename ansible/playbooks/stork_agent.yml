@@ -1,0 +1,6 @@
+---
+- name: Install and register Stork agent
+  hosts: dns
+  become: true
+  roles:
+    - stork_agent
