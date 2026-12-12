@@ -100,7 +100,7 @@ jobs:
           # fetch TSIG token for DDNS nsupdate
           DNS_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/dns")
-          BIND_ANSIBLE_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.bind_ansible_key_secret')
+          BIND_ANSIBLE_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.bind_ansible_tsig_secret')
 
           for v in "$BIND_ANSIBLE_TSIG_SECRET"; do
             [ -n "$v" ] && [ "$v" != "null" ] || {
@@ -119,7 +119,7 @@ jobs:
           # fetch TSIG token for DHCP DDNS update
           DHCP_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/dns")
-          DHCP01_TSIG_SECRET=$(echo "$DHCP_SECRET" | jq -r '.data.data.tsig_secret')
+          DHCP01_TSIG_SECRET=$(echo "$DHCP_SECRET" | jq -r '.data.data.dhcp01_tsig_secret')
 
           for v in "$DHCP01_TSIG_SECRET"; do
             [ -n "$v" ] && [ "$v" != "null" ] || {
