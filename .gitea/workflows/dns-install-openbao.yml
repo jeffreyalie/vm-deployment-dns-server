@@ -40,7 +40,7 @@ jobs:
       # -------------------------------------------------------------------
       # Login to openbao - fetch aws secrets and ansible private key
       # -------------------------------------------------------------------
-      - name: Login to OpenBao - fetch lxd certs - aws secrets
+      - name: Login to OpenBao - ansible ssh keys
 
         env:
           VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
