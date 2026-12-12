@@ -1,8 +1,0 @@
----
-- name: Configure BIND9 for jeffrey.com (DDNS + static records)
-  hosts: dns01
-  become: true
-  vars_files:
-    - ../vars/dhcp_server.yml
-  roles:
-    - bind9_config

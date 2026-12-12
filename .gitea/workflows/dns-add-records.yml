@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  ANSIBLE_FILE: "ansible/playbooks/add_records.yml"
+  ANSIBLE_FILE: "ansible/playbooks/add_hosts.yml"
 
 jobs:
   # ----------------------------------------------------------------
@@ -19,7 +19,7 @@ jobs:
     uses: admin/reusable-linting/.gitea/workflows/ansible_lint.yaml@main
     with:
       WORKING_DIR: "ansible"
-      ANSIBLE_FILE: "playbooks/hosts.yml"
+      ANSIBLE_FILE: "playbooks/add_hosts.yml"
 
   # -------------------------------------------------------------------
   # Job 1: deploy ansible roles
@@ -97,7 +97,7 @@ jobs:
 
           echo "Ansible SSH private key fetched successfully"
 
-          # fetch aws credentials for terraform ---> S3 backend
+          # fetch TSIG token for DDNS nsupdate
           DNS_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/dns")
           BIND_ANSIBLE_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.bind_ansible_key_secret')
@@ -114,6 +114,25 @@ jobs:
           # Export for subsequent workflow steps
           {
             echo "BIND_ANSIBLE_TSIG_SECRET=$BIND_ANSIBLE_TSIG_SECRET"
+          } >> "$GITHUB_ENV"
+
+          # fetch TSIG token for DHCP DDNS update
+          DHCP_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/homelab/data/dns")
+          DHCP01_TSIG_SECRET=$(echo "$DHCP_SECRET" | jq -r '.data.data.tsig_secret')
+
+          for v in "$DHCP01_TSIG_SECRET"; do
+            [ -n "$v" ] && [ "$v" != "null" ] || {
+              echo "Missing DHCP TSIG secret"
+              exit 1
+            }
+          done
+
+          echo "::add-mask::$DHCP01_TSIG_SECRET"
+
+          # Export for subsequent workflow steps
+          {
+            echo "DHCP01_TSIG_SECRET=$DHCP01_TSIG_SECRET"
           } >> "$GITHUB_ENV"
 
       # -------------------------------------------------------------------
