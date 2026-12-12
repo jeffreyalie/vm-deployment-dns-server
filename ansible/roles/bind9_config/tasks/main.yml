@@ -28,7 +28,7 @@
       {{ bind_ptr_hosts | map(attribute='ip') | map('split', '.') | map('reverse')
          | map('join', '.') | map('regex_replace', '$', '.in-addr.arpa.') | list }}
 
-- name: named.conf.options
+- name: Write named.conf.options
   ansible.builtin.template:
     src: named.conf.options.j2
     dest: /etc/bind/named.conf.options
@@ -37,7 +37,7 @@
     mode: "0644"
   notify: Reload named
 
-- name: named.conf.local (keys and zones)
+- name: Write named.conf.local (keys and zones)
   ansible.builtin.template:
     src: named.conf.local.j2
     dest: /etc/bind/named.conf.local

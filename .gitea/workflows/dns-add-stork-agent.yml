@@ -8,7 +8,6 @@ jobs:
   # Job 0.1: yaml, helm and action linting
   # ----------------------------------------------------------------
   yaml-linting:
-    if: ${{ inputs.environment != '-- select --' }}
     uses: admin/reusable-linting/.gitea/workflows/lint.yaml@main
 
   ansible-linting:
@@ -63,7 +62,6 @@ jobs:
           [ -n "$VAULT_TOKEN" ] || { echo "OpenBao login failed"; exit 1; }
           echo "::add-mask::$VAULT_TOKEN"
 
- 
           # Fetch Ansible SSH private key
           set -euo pipefail
           mkdir -p ~/.ssh
@@ -82,12 +80,12 @@ jobs:
 
           echo "Ansible SSH private key fetched successfully"
 
-          # fetch storck secrets for DNS agent
+          # fetch stork secrets for DNS agent
           STORK_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/stork")
           STORK_SERVER_TOKEN=$(echo "$STORK_SECRET" | jq -r '.data.data.stork_server_token')
 
-          for v in "$STORK_SERVER_TOKEN"; do
+          for v in $STORK_SERVER_TOKEN; do
             [ -n "$v" ] && [ "$v" != "null" ] || {
               echo "Missing stork TSIG secret"
               exit 1

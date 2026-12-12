@@ -8,7 +8,6 @@ jobs:
   # Job 0.1: yaml, helm and action linting
   # ----------------------------------------------------------------
   yaml-linting:
-    if: ${{ inputs.environment != '-- select --' }}
     uses: admin/reusable-linting/.gitea/workflows/lint.yaml@main
 
   ansible-linting:
@@ -63,7 +62,6 @@ jobs:
           [ -n "$VAULT_TOKEN" ] || { echo "OpenBao login failed"; exit 1; }
           echo "::add-mask::$VAULT_TOKEN"
 
- 
           # Fetch Ansible SSH private key
           set -euo pipefail
           mkdir -p ~/.ssh

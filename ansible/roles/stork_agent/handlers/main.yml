@@ -18,6 +18,7 @@
     --agent-host {{ stork_agent_host }}
     --agent-port {{ stork_agent_port }}
   become: true
+  changed_when: true
   become_user: stork-agent
   environment:
     STORK_AGENT_SERVER_TOKEN: "{{ stork_server_token }}"
