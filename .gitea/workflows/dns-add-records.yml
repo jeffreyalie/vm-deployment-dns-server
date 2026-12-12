@@ -3,9 +3,6 @@ name: "add DNS records - openbao"
 on:
   workflow_dispatch:
 
-env:
-  ANSIBLE_FILE: "ansible/playbooks/add_hosts.yml"
-
 jobs:
   # ----------------------------------------------------------------
   # Job 0.1: yaml, helm and action linting
@@ -44,14 +41,8 @@ jobs:
       # -------------------------------------------------------------------
       # Install Ansible Roles
       # -------------------------------------------------------------------
-      - name: Install Ansible Roles
-        run: |
-          if [ -f ansible/requirements.yml ]; then
-            echo "requirements.yml found, installing roles..."
-            ansible-galaxy role install --force -r ansible/requirements.yml
-          else
-            echo "No requirements.yml found, skipping..."
-          fi
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r ansible/requirements.yml
 
       # -------------------------------------------------------------------
       # Login to openbao - fetch aws secrets and ansible private key
@@ -136,29 +127,8 @@ jobs:
           } >> "$GITHUB_ENV"
 
       # -------------------------------------------------------------------
-      # Wait for SSH
-      # -------------------------------------------------------------------
-      - name: Wait for SSH
-        run: |
-          TIMEOUT=200
-          ELAPSED=0
-          INTERVAL=10
-          while [ $ELAPSED -lt $TIMEOUT ]; do
-            if nc -z ${{ steps.tfout.outputs.vm_ip }} 22 2>/dev/null; then
-              echo "SSH is ready!"
-              exit 0
-            fi
-            echo "Waiting for SSH... ($ELAPSED/$TIMEOUT seconds)"
-            sleep "$INTERVAL"
-            ELAPSED=$((ELAPSED + INTERVAL))
-          done
-          echo "::error:: SSH not ready after $TIMEOUT seconds"
-          exit 1
-
-      # -------------------------------------------------------------------
       # Ansible Deploy
       # -------------------------------------------------------------------
       - name: Ansible Deploy
-        run: |
-          ANSIBLE_HOST_KEY_CHECKING=False \
-          ansible-playbook -i inventory.ini "$ANSIBLE_FILE"
+        working-directory: ansible
+        run: ansible-playbook playbooks/add_hosts.yml
