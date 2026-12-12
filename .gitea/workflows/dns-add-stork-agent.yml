@@ -82,14 +82,14 @@ jobs:
 
           echo "Ansible SSH private key fetched successfully"
 
-          # fetch aws credentials for terraform ---> S3 backend
+          # fetch storck secrets for DNS agent
           STORK_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/stork")
           STORK_SERVER_TOKEN=$(echo "$STORK_SECRET" | jq -r '.data.data.stork_server_token')
 
           for v in "$STORK_SERVER_TOKEN"; do
             [ -n "$v" ] && [ "$v" != "null" ] || {
-              echo "Missing DHCP TSIG secret"
+              echo "Missing stork TSIG secret"
               exit 1
             }
           done

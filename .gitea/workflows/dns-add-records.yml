@@ -92,37 +92,22 @@ jobs:
           DNS_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/dns")
           BIND_ANSIBLE_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.bind_ansible_tsig_secret')
+          DHCP01_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.dhcp01_tsig_secret')
 
-          for v in "$BIND_ANSIBLE_TSIG_SECRET"; do
+          for name in BIND_ANSIBLE_TSIG_SECRET DHCP01_TSIG_SECRET; do
+            v="${!name}"
             [ -n "$v" ] && [ "$v" != "null" ] || {
-              echo "Missing DNS TSIG secret"
+              echo "Missing TSIG secret: $name"
               exit 1
             }
           done
 
           echo "::add-mask::$BIND_ANSIBLE_TSIG_SECRET"
-
-          # Export for subsequent workflow steps
-          {
-            echo "BIND_ANSIBLE_TSIG_SECRET=$BIND_ANSIBLE_TSIG_SECRET"
-          } >> "$GITHUB_ENV"
-
-          # fetch TSIG token for DHCP DDNS update
-          DHCP_SECRET=$(curl -fsSk -H "X-Vault-Token: ${VAULT_TOKEN}" \
-            "${VAULT_ADDR}/v1/homelab/data/dns")
-          DHCP01_TSIG_SECRET=$(echo "$DHCP_SECRET" | jq -r '.data.data.dhcp01_tsig_secret')
-
-          for v in "$DHCP01_TSIG_SECRET"; do
-            [ -n "$v" ] && [ "$v" != "null" ] || {
-              echo "Missing DHCP TSIG secret"
-              exit 1
-            }
-          done
-
           echo "::add-mask::$DHCP01_TSIG_SECRET"
 
-          # Export for subsequent workflow steps
+          # Export for workflow steps
           {
+            echo "BIND_ANSIBLE_TSIG_SECRET=$BIND_ANSIBLE_TSIG_SECRET"
             echo "DHCP01_TSIG_SECRET=$DHCP01_TSIG_SECRET"
           } >> "$GITHUB_ENV"
 

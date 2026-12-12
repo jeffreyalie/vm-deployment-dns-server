@@ -18,6 +18,6 @@ bind_default_ttl: 3600
 bind_ansible_key_name: ansible-update
 bind_ansible_key_secret: "{{ lookup('env', 'BIND_ANSIBLE_TSIG_SECRET') }}"
 
-# Overridden in inventory/group_vars/dns/
+# Overridden in vars/
 dns_static_hosts: []
 dhcp_servers: []
