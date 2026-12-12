@@ -39,12 +39,6 @@ jobs:
       #     sudo apt-get install -y ansible netcat-openbsd git
 
       # -------------------------------------------------------------------
-      # Install Ansible Roles
-      # -------------------------------------------------------------------
-      - name: Install Ansible collections
-        run: ansible-galaxy collection install -r ansible/requirements.yml
-
-      # -------------------------------------------------------------------
       # Login to openbao - fetch aws secrets and ansible private key
       # -------------------------------------------------------------------
       - name: Login to OpenBao - fetch lxd certs - aws secrets
