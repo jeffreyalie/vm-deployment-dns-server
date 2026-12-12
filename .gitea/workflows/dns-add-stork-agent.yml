@@ -87,7 +87,7 @@ jobs:
 
           for v in $STORK_SERVER_TOKEN; do
             [ -n "$v" ] && [ "$v" != "null" ] || {
-              echo "Missing stork token"
+              echo "Missing Stork server token"
               exit 1
             }
           done
