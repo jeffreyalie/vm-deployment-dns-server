@@ -1,4 +1,25 @@
 ---
+- name: Check required variables are defined
+  ansible.builtin.assert:
+    that: vars[item] is defined
+    fail_msg: "{{ item }} is not defined - set it in inventory/group_vars/dns_servers.yml, inventory/host_vars/<host>/ or the playbook's vars_files."
+    quiet: true
+  loop:
+    - bind_domain
+    - bind_reverse_zone
+    - bind_ptr_prefix
+    - bind_zone_dir
+    - bind_default_ttl
+    - bind_lan
+    - bind_forwarders
+    - bind_ansible_key_name
+    - bind_ansible_key_secret
+    - bind_server_name
+    - bind_server_ip
+    - bind_listen_on
+    - dns_static_hosts
+    - dhcp_servers
+
 - name: Check secrets are present
   ansible.builtin.assert:
     that:
