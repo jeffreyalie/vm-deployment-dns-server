@@ -18,7 +18,7 @@ ansible/
       network.yml                      # IP, SSH user, listen addresses
   playbooks/  add_hosts.yml  dns_install.yml  stork_agent.yml   (unchanged)
   roles/      bind9_config (no defaults/)  bind9_install  stork_agent
-  vars/       dhcp_server.yml  hosts.yml  stork_agent.yml        (unchanged, vars_files)
+  vars/       add_dhcp_server.yml  add_hosts.yml  stork_agent.yml        (unchanged, vars_files)
 ```
 
 ## Where each variable went

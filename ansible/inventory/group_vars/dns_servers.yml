@@ -1,7 +1,7 @@
 ---
 # Settings shared by every DNS server (group dns_servers).
-# dns01-only values are in host_vars/dns01/. Records are in ../../vars/hosts.yml
-# and DHCP/DDNS servers in ../../vars/dhcp_server.yml (loaded by the playbook).
+# dns01-only values are in host_vars/dns01/. Records are in ../../vars/add_hosts.yml
+# and DHCP/DDNS servers in ../../vars/add_dhcp_server.yml (loaded by the playbook).
 
 # Zones
 bind_domain: jeffrey.com

@@ -3,7 +3,7 @@
   hosts: dns_servers
   become: true
   vars_files:
-    - ../vars/hosts.yml
-    - ../vars/dhcp_server.yml
+    - ../vars/add_hosts.yml
+    - ../vars/add_dhcp_server.yml
   roles:
     - bind9_config

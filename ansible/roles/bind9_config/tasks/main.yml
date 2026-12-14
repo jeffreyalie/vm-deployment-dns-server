@@ -28,7 +28,7 @@
     fail_msg: "A TSIG secret is empty - check the OpenBao secret homelab/dns and the env var names."
   no_log: true
 
-- name: Build helper lists from hosts.yml
+- name: Build helper lists from add_hosts.yml
   ansible.builtin.set_fact:
     bind_hosts_with_ip: "{{ dns_static_hosts | selectattr('ip', 'defined') | list }}"
     bind_protected_forward: >-
