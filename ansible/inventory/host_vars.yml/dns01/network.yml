@@ -1,0 +1,6 @@
+---
+bind_server_ip: "10.206.213.250"
+
+bind_listen_on:
+  - "127.0.0.1"
+  - "{{ bind_server_ip }}"

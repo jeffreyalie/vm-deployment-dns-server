@@ -1,0 +1,23 @@
+---
+# DNS domain
+bind_domain: "jeffrey.com"
+
+# Network
+bind_lan: "10.206.213.0/24"
+
+# DNS zones
+bind_reverse_zone: "213.206.10.in-addr.arpa"
+bind_ptr_prefix: "{{ (bind_reverse_zone.split('.')[:3] | reverse | join('.')) ~ '.' }}"
+
+# Recursive forwarders
+bind_forwarders:
+  - "1.1.1.1"
+  - "9.9.9.9"
+
+# BIND configuration
+bind_zone_dir: "/var/lib/bind"
+bind_default_ttl: 3600
+
+# Ansible TSIG identity
+bind_ansible_key_name: "ansible-update"
+bind_ansible_key_secret: "{{ lookup('env', 'BIND_ANSIBLE_TSIG_SECRET') }}"
