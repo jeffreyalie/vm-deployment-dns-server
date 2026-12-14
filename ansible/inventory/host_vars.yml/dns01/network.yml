@@ -1,4 +1,9 @@
 ---
+# How to reach dns01 and where BIND listens. The IP is set once, here.
+ansible_host: 10.206.213.250
+# This SSH user is created by your cloud-init configuration.
+ansible_user: ansible
+
 bind_server_ip: "{{ ansible_host }}"
 bind_listen_on:
   - 127.0.0.1
