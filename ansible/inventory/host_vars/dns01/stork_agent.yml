@@ -1,0 +1,4 @@
+---
+# Stork agent settings. Changing any of these re-registers the agent.
+# The server token comes from OpenBao (homelab/stork: STORK_SERVER_TOKEN).
+stork_agent_host: 10.206.213.250   # address stork01 uses to reach this agent

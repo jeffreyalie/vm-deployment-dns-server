@@ -1,6 +1,6 @@
 ---
 - name: Install and register Stork agent
-  hosts: dns01
+  hosts: dns_servers
   become: true
   vars_files:
     - ../vars/stork_agent.yml

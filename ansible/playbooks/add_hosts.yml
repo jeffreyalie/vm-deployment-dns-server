@@ -1,6 +1,6 @@
 ---
 - name: Configure BIND9 for jeffrey.com (DDNS + static records)
-  hosts: dns01
+  hosts: dns_servers
   become: true
   vars_files:
     - ../vars/hosts.yml
