@@ -1,23 +1,22 @@
 ---
-# DNS domain
-bind_domain: "jeffrey.com"
+# Settings shared by every DNS server (group dns_servers).
+# dns01-only values are in host_vars/dns01/. Records are in ../../vars/hosts.yml
+# and DHCP/DDNS servers in ../../vars/dhcp_server.yml (loaded by the playbook).
 
-# Network
-bind_lan: "10.206.213.0/24"
-
-# DNS zones
-bind_reverse_zone: "213.206.10.in-addr.arpa"
+# Zones
+bind_domain: jeffrey.com
+bind_reverse_zone: 213.206.10.in-addr.arpa   # /24 only
+# derived from bind_reverse_zone (213.206.10.in-addr.arpa -> 10.206.213.)
 bind_ptr_prefix: "{{ (bind_reverse_zone.split('.')[:3] | reverse | join('.')) ~ '.' }}"
-
-# Recursive forwarders
-bind_forwarders:
-  - "1.1.1.1"
-  - "9.9.9.9"
-
-# BIND configuration
-bind_zone_dir: "/var/lib/bind"
+bind_zone_dir: /var/lib/bind
 bind_default_ttl: 3600
 
-# Ansible TSIG identity
-bind_ansible_key_name: "ansible-update"
+# Resolver behaviour
+bind_lan: 10.206.213.0/24
+bind_forwarders:
+  - 1.1.1.1
+  - 9.9.9.9
+
+# Key Ansible uses to push static records (from OpenBao via GHA env)
+bind_ansible_key_name: ansible-update
 bind_ansible_key_secret: "{{ lookup('env', 'BIND_ANSIBLE_TSIG_SECRET') }}"
