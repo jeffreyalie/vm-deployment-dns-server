@@ -57,7 +57,7 @@ write_files:
 runcmd:
   - systemctl restart ssh
   - echo "cloud-init provisioning complete" >> /var/log/cloud-init-done.log
-Hostname
+
 # ---------------------------------------------------------------
 # Signal completion
 # ---------------------------------------------------------------
