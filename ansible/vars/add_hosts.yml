@@ -10,7 +10,7 @@
 #   state  : absent to delete the record (set it for one run, then remove the line)
 dns_static_hosts:
   - { name: dns01,   ip: 10.206.213.250 }
-  - { name: dhcp01,  ip: 10.206.213.230, state: absent }
+  - { name: kea01,  ip: 10.206.213.230 }
   - { name: stork01, ip: 10.206.213.235 }
   # - { name: nas,      ip: 10.206.213.50, ptr: false }
   # - { name: registry, cname: microk8s }
