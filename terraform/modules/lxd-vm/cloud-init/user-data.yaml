@@ -3,8 +3,8 @@
 # ---------------------------------------------------------------
 # Hostname
 # ---------------------------------------------------------------
-hostname: ${vm_name}
-fqdn: ${vm_name}.${domain}
+hostname: ${vm_hostname}
+fqdn: ${vm_hostname}.${domain}
 manage_etc_hosts: true
 
 # ---------------------------------------------------------------
@@ -57,11 +57,11 @@ write_files:
 runcmd:
   - systemctl restart ssh
   - echo "cloud-init provisioning complete" >> /var/log/cloud-init-done.log
-
+Hostname
 # ---------------------------------------------------------------
 # Signal completion
 # ---------------------------------------------------------------
 final_message: |
   Ubuntu VM provisioned successfully.
-  Hostname : ${vm_name}
+  Hostname : ${vm_hostname}
   Ansible user is ready. Connect with: ssh ansible@<IP>
