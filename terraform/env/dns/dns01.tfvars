@@ -14,7 +14,8 @@
 # Static IP
 static_ip   = "10.206.213.250/24"
 gateway     = "10.206.213.1"
-nameservers = ["8.8.8.8", "1.1.1.1"]
+nameservers = ["10.206.213.250", "8.8.8.8", "1.1.1.1"]
+domain      = "jeffrey.com" # default is local
 
 storage_pool = "default"
 os_type      = "ubuntu-vm"

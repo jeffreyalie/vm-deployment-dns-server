@@ -15,6 +15,7 @@ ethernets:
         via: ${gateway}
     nameservers:
       addresses: [${join(", ", nameservers)}]
+      search: ${domain}
 %{ else ~}
     dhcp4: true
     dhcp6: false

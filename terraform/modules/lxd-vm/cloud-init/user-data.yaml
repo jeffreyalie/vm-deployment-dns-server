@@ -3,8 +3,8 @@
 # ---------------------------------------------------------------
 # Hostname
 # ---------------------------------------------------------------
-hostname: ${vm_hostname}
-fqdn: ${vm_hostname}.local
+hostname: ${vm_name}
+fqdn: ${vm_name}.${domain}
 manage_etc_hosts: true
 
 # ---------------------------------------------------------------
@@ -63,5 +63,5 @@ runcmd:
 # ---------------------------------------------------------------
 final_message: |
   Ubuntu VM provisioned successfully.
-  Hostname : ${vm_hostname}
+  Hostname : ${vm_name}
   Ansible user is ready. Connect with: ssh ansible@<IP>
