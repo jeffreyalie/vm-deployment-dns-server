@@ -55,9 +55,10 @@
     that:
       - bind_ansible_key_secret | length > 0
       - dhcp_servers | selectattr('tsig_secret', 'undefined') | list | length == 0
-      - dhcp_servers | selectattr('tsig_secret', 'defined')
+      - >-
+        dhcp_servers | selectattr('tsig_secret', 'defined')
         | selectattr('tsig_secret', 'equalto', '') | list | length == 0
-  fail_msg: "A primary TSIG secret is missing. Check the OpenBao secrets and GHA environment variables."
+    fail_msg: "A primary TSIG secret is missing. Check the OpenBao secrets and GHA environment variables."
   no_log: true
   when: bind_server_role == 'primary'
 
