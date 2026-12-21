@@ -97,7 +97,7 @@ jobs:
 
           echo "::add-mask::$BIND_ANSIBLE_TSIG_SECRET"
           echo "::add-mask::$DHCP01_TSIG_SECRET"
-          echo "BIND_XFR_TSIG_SECRET=$BIND_XFR_TSIG_SECRET"
+          echo "::add-mask::$BIND_XFR_TSIG_SECRET"
 
           # Export for workflow steps
           {
