@@ -13,6 +13,7 @@ dns_static_hosts:
   - { name: kea01,  ip: 10.206.213.230 }
   - { name: stork01, ip: 10.206.213.235 }
   - { name: dns02,   ip: 10.206.213.251 }
+  - { name: dns-sync-test, ip: 10.206.213.99 }
   # - { name: prod01,  ip: 10.206.213.60, state: absent }
   # - { name: nas,      ip: 10.206.213.50, ptr: false }
   # - { name: registry, cname: microk8s }
