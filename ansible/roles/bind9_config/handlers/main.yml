@@ -1,5 +1,5 @@
 ---
 - name: Reload named
   ansible.builtin.service:
-    name: named
+    name: bind9
     state: reloaded

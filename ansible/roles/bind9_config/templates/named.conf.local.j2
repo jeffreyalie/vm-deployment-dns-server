@@ -74,6 +74,4 @@ zone "{{ zone }}" {
 };
 {% endfor %}
 
-{% else %}
-{{ fail "bind_server_role must be primary or secondary" }}
 {% endif %}
