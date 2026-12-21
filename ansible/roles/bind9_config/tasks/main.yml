@@ -225,15 +225,18 @@
     zone: "{{ bind_domain }}"
     record: "{{ bind_domain }}."
     type: NS
-    value: "{{ hostvars[item]['bind_server_name'] }}.{{ bind_domain }}."
+    value: >-
+      {{
+        groups['dns_servers']
+        | map('extract', hostvars, 'bind_server_name')
+        | map('regex_replace', '$', '.' ~ bind_domain ~ '.')
+        | list
+      }}
     ttl: "{{ bind_default_ttl }}"
     state: present
     key_name: "{{ bind_ansible_key_name }}"
     key_secret: "{{ bind_ansible_key_secret }}"
     key_algorithm: hmac-sha256
-  loop: "{{ groups['dns_servers'] }}"
-  loop_control:
-    label: "{{ hostvars[item]['bind_server_name'] }}"
   no_log: true
   when: bind_server_role == 'primary'
 
@@ -243,14 +246,17 @@
     zone: "{{ bind_reverse_zone }}"
     record: "{{ bind_reverse_zone }}."
     type: NS
-    value: "{{ hostvars[item]['bind_server_name'] }}.{{ bind_domain }}."
+    value: >-
+      {{
+        groups['dns_servers']
+        | map('extract', hostvars, 'bind_server_name')
+        | map('regex_replace', '$', '.' ~ bind_domain ~ '.')
+        | list
+      }}
     ttl: "{{ bind_default_ttl }}"
     state: present
     key_name: "{{ bind_ansible_key_name }}"
     key_secret: "{{ bind_ansible_key_secret }}"
     key_algorithm: hmac-sha256
-  loop: "{{ groups['dns_servers'] }}"
-  loop_control:
-    label: "{{ hostvars[item]['bind_server_name'] }}"
   no_log: true
   when: bind_server_role == 'primary'
