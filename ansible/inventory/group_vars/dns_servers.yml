@@ -20,3 +20,12 @@ bind_forwarders:
 # Key Ansible uses to push static records (from OpenBao via GHA env)
 bind_ansible_key_name: ansible-update
 bind_ansible_key_secret: "{{ lookup('env', 'BIND_ANSIBLE_TSIG_SECRET') }}"
+
+# Primary / secondary DNS replication
+bind_primary_ip: 10.206.213.250
+bind_secondary_ip: 10.206.213.251
+
+# Authenticated zone transfers
+bind_xfr_key_name: dns-zone-transfer
+bind_xfr_algorithm: hmac-sha256
+bind_xfr_secret: "{{ lookup('env', 'BIND_XFR_TSIG_SECRET') }}"

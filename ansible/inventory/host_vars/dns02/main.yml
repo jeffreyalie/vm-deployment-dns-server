@@ -1,0 +1,7 @@
+---
+bind_server_name: dns02
+bind_server_role: secondary
+bind_server_ip: 10.206.213.251
+bind_listen_on:
+  - 127.0.0.1
+  - 10.206.213.251
