@@ -1,8 +1,20 @@
 // Managed by Ansible - do not edit by hand
+
+// Zone transfer TSIG key - available on both DNS servers
+key "{{ bind_xfr_key_name }}" {
+    algorithm {{ bind_xfr_algorithm }};
+    secret "{{ bind_xfr_secret }}";
+};
+
+{% if bind_server_role == 'primary' %}
+
+// Ansible key for static DNS updates
 key "{{ bind_ansible_key_name }}" {
     algorithm hmac-sha256;
     secret "{{ bind_ansible_key_secret }}";
 };
+
+// DHCP servers allowed to perform DDNS updates
 {% for s in dhcp_servers %}
 key "{{ s.tsig_key_name }}" {
     algorithm {{ s.tsig_algorithm | default('hmac-sha256') }};
@@ -10,14 +22,27 @@ key "{{ s.tsig_key_name }}" {
 };
 {% endfor %}
 
+// Primary zones
 {% set zones = [
   {'name': bind_domain,       'protected': bind_protected_forward},
   {'name': bind_reverse_zone, 'protected': bind_protected_reverse},
 ] %}
+
 {% for z in zones %}
 zone "{{ z.name }}" {
     type primary;
     file "{{ bind_zone_dir }}/db.{{ z.name }}";
+
+    allow-transfer {
+        key "{{ bind_xfr_key_name }}";
+    };
+
+    also-notify {
+        {{ bind_secondary_ip }} key "{{ bind_xfr_key_name }}";
+    };
+
+    notify yes;
+
     update-policy {
         grant {{ bind_ansible_key_name }} zonesub ANY;
 {% for s in dhcp_servers %}
@@ -29,3 +54,24 @@ zone "{{ z.name }}" {
     };
 };
 {% endfor %}
+
+{% elif bind_server_role == 'secondary' %}
+
+// Secondary zones - transferred from dns01
+{% for zone in [bind_domain, bind_reverse_zone] %}
+zone "{{ zone }}" {
+    type secondary;
+
+    primaries {
+        {{ bind_primary_ip }} key "{{ bind_xfr_key_name }}";
+    };
+
+    file "/var/cache/bind/slaves/db.{{ zone }}";
+
+    allow-notify {
+        key "{{ bind_xfr_key_name }}";
+    };
+};
+{% endfor %}
+
+{% endif %}

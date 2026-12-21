@@ -24,3 +24,4 @@ network      = "lxdbr0"
 disk_size    = "10GiB"
 cpu_count    = 2
 memory_size  = "2GiB"
+z

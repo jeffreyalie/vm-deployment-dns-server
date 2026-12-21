@@ -1,3 +1,4 @@
 ---
 # dns01 identity (used in the seeded SOA/NS records).
 bind_server_name: dns01
+bind_server_role: primary

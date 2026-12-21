@@ -85,8 +85,9 @@ jobs:
             "${VAULT_ADDR}/v1/homelab/data/dns")
           BIND_ANSIBLE_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.bind_ansible_tsig_secret')
           DHCP01_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.dhcp01_tsig_secret')
+          BIND_XFR_TSIG_SECRET=$(echo "$DNS_SECRET" | jq -r '.data.data.bind_xfr_tsig_secret')
 
-          for name in BIND_ANSIBLE_TSIG_SECRET DHCP01_TSIG_SECRET; do
+          for name in BIND_ANSIBLE_TSIG_SECRET DHCP01_TSIG_SECRET BIND_XFR_TSIG_SECRET; do
             v="${!name}"
             [ -n "$v" ] && [ "$v" != "null" ] || {
               echo "Missing TSIG secret: $name"
@@ -96,11 +97,13 @@ jobs:
 
           echo "::add-mask::$BIND_ANSIBLE_TSIG_SECRET"
           echo "::add-mask::$DHCP01_TSIG_SECRET"
+          echo "BIND_XFR_TSIG_SECRET=$BIND_XFR_TSIG_SECRET"
 
           # Export for workflow steps
           {
             echo "BIND_ANSIBLE_TSIG_SECRET=$BIND_ANSIBLE_TSIG_SECRET"
             echo "DHCP01_TSIG_SECRET=$DHCP01_TSIG_SECRET"
+            echo "BIND_XFR_TSIG_SECRET=$BIND_XFR_TSIG_SECRET"
           } >> "$GITHUB_ENV"
 
       # -------------------------------------------------------------------

@@ -7,3 +7,7 @@ all:
           ansible_host: 10.206.213.250
           # This SSH user is created by your cloud-init configuration.
           ansible_user: ansible
+
+        dns02:
+          ansible_host: 10.206.213.251
+          ansible_user: ansible
