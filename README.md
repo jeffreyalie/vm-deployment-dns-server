@@ -6,8 +6,6 @@ This repository implements a complete infrastructure-as-code solution for provis
 
 This repository provisions and configures Ubuntu 24.04 virtual machines on LXD using Terraform with a reusable `lxd-vm` module. It configures VMs with cloud-init for automated setup and deploys DNS services via Ansible playbooks. The infrastructure supports both primary (dns01) and secondary (dns02) DNS servers with BIND9 configuration.
 
-![Stork Server](images/stork-server01.png)
-
 ## Folder Architecture
 
 ```
